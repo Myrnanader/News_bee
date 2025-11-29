@@ -3,16 +3,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:news_app/core/constants/constants.dart';
-import 'package:news_app/core/features/home_screen/models/top_headlines_model.dart';
-import 'package:news_app/core/features/home_screen/services/home_screen_services.dart';
-import 'package:news_app/core/features/home_screen/widgets/article_card_widget.dart';
-import 'package:news_app/core/features/home_screen/widgets/custom_category_item_widget.dart';
-import 'package:news_app/core/features/home_screen/widgets/search_text_feild_widget.dart';
-import 'package:news_app/core/features/home_screen/widgets/top_headline_item_widget.dart';
+import 'package:news_app/features/home_screen/cubit/home_cubit.dart';
+import 'package:news_app/features/home_screen/cubit/home_states.dart';
+import 'package:news_app/features/home_screen/models/top_headlines_model.dart';
+import 'package:news_app/features/home_screen/repo/home_repo.dart';
+import 'package:news_app/features/home_screen/widgets/article_card_widget.dart';
+import 'package:news_app/features/home_screen/widgets/custom_category_item_widget.dart';
+import 'package:news_app/features/home_screen/widgets/search_text_feild_widget.dart';
+import 'package:news_app/features/home_screen/widgets/top_headline_item_widget.dart';
 import 'package:news_app/core/routing/app_routes.dart';
 import 'package:news_app/core/styles/app_colors.dart';
 import 'package:news_app/core/styles/app_text_styles.dart';
 import 'package:news_app/core/widgets/spacing_widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -26,6 +29,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     //HomeScreenServices().getTopHeadlineArticle();
     super.initState();
+    context.read<HomeCubit>().getTopHeadlines();
 
     // DioHelper.getRequest(
     //   endPoint: ApiEndpoints.topHeadlinesEndpoint,
@@ -73,29 +77,16 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      body: FutureBuilder(
-        future: HomeScreenServices().getTopHeadlineArticle(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
+      body: BlocBuilder<HomeCubit, HomeStates>(
+        builder: (context, state) {
+          if (state is LoadingTopHeadlinesState) {
             return const Center(
               child: CircularProgressIndicator(color: AppColors.yellowColor),
             );
-          }
-          if (snapshot.hasError) {
-            return Center(child: Text(snapshot.error.toString()));
-          }
-          if (snapshot.hasData) {
-            ArticlesModel topHeadlinesModel = snapshot.data! as ArticlesModel;
-            if (topHeadlinesModel.totalResults == 0) {
-              return Center(
-                child: Text(
-                  "no_result".tr(),
-                  style: AppTextStyles.titleStyle.copyWith(
-                    color: AppColors.yellowColor,
-                  ),
-                ),
-              );
-            }
+          } else if (state is ErrorTopHeadlinesState) {
+            return Center(child: Text(state.error.toString()));
+          } else if (state is SuccessTopHeadlinesState) {
+            ArticlesModel topHeadlinesModel = state.topHeadlines;
             return Column(
               children: [
                 const HeightSpace(16),
@@ -161,15 +152,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             );
-          }
-          return Center(
-            child: Text(
-              "Something went wrong",
-              style: AppTextStyles.titleStyle.copyWith(
-                color: AppColors.yellowColor,
+          } else {
+            return Center(
+              child: Text(
+                "Something went wrong",
+                style: AppTextStyles.titleStyle.copyWith(
+                  color: AppColors.yellowColor,
+                ),
               ),
-            ),
-          );
+            );
+          }
         },
       ),
     );

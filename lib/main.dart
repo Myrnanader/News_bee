@@ -14,7 +14,7 @@ void main() async {
     EasyLocalization(
       supportedLocales: const [Locale('en'), Locale('ar')],
       path: 'assets/translations',
-      fallbackLocale: const Locale('ar'),
+      fallbackLocale: const Locale('en'),
       startLocale: Locale(ApiConstants.lang),
       child: const MyApp(),
     ),

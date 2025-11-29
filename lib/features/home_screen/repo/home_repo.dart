@@ -1,11 +1,11 @@
 import 'dart:developer';
 
 import 'package:news_app/core/constants/constants.dart';
-import 'package:news_app/core/features/home_screen/models/top_headlines_model.dart';
+import 'package:news_app/features/home_screen/models/top_headlines_model.dart';
 import 'package:news_app/core/networking/api_endpoints.dart';
 import 'package:news_app/core/networking/dio_helper.dart';
 
-class HomeScreenServices {
+class HomeRepo {
   getTopHeadlineArticle() async {
     try {
       final response = await DioHelper.getRequest(
